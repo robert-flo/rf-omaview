@@ -80,6 +80,22 @@ QString join(const QStringList &parts) {
     return kept.join(QStringLiteral(" · "));
 }
 
+// The environment first (tests and one-off runs), then the user's config,
+// then what the fork ships with.
+QString configuredFolder(const char *environment, const QString &key, const QString &fallback) {
+    const QString fromEnvironment = qEnvironmentVariable(environment);
+    if (!fromEnvironment.isEmpty())
+        return fromEnvironment;
+    QFile file(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+               + "/rf-omaview/config.json");
+    if (file.open(QIODevice::ReadOnly)) {
+        const QString configured = QJsonDocument::fromJson(file.readAll()).object().value(key).toString();
+        if (!configured.isEmpty())
+            return configured;
+    }
+    return fallback;
+}
+
 }  // namespace
 
 Backend::Backend(QObject *parent) : Backend(Options{}, parent) {}
@@ -1634,20 +1650,34 @@ bool Backend::undoTrash() {
 }
 
 bool Backend::moveToFolder() {
+    return moveTo(configuredFolder("RF_OMAVIEW_MOVE_DIR", "moveDirectory", QStringLiteral("/z/wallpaper-collection")));
+}
+
+bool Backend::moveToFavorites() {
+    return moveTo(configuredFolder("RF_OMAVIEW_FAVORITE_DIR", "favoriteDirectory",
+                                  QStringLiteral("/z/wallpaper-collection/favorites")));
+}
+
+bool Backend::setAsWallpaper() {
+    if (!m_picture || !m_source.isLocalFile())
+        return false;
+    QProcess process;
+    process.start("qs", {"-c", "clavis", "ipc", "call", "wallpaper", "set", m_source.toLocalFile()});
+    const bool ok = process.waitForFinished(5000) && process.exitStatus() == QProcess::NormalExit
+                    && process.exitCode() == 0;
+    if (!ok) {
+        emit notice(tr("Could not set %1 as the wallpaper.").arg(fileName()));
+        return false;
+    }
+    emit notice(tr("Set %1 as the wallpaper").arg(fileName()));
+    return true;
+}
+
+bool Backend::moveTo(const QString &directory) {
     if (!m_picture || !m_source.isLocalFile() || m_index < 0 || m_index >= m_playlist.size())
         return false;
     const QFileInfo info(m_source.toLocalFile());
-    QString directory = qEnvironmentVariable("RF_OMAVIEW_MOVE_DIR");
-    if (directory.isEmpty()) {
-        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                               + "/rf-omaview/config.json";
-        QFile file(config);
-        if (file.open(QIODevice::ReadOnly))
-            directory = QJsonDocument::fromJson(file.readAll()).object().value("moveDirectory").toString();
-    }
-    if (directory.isEmpty())
-        directory = QStringLiteral("/z/wallpaper-collection");
-    if (!QDir().mkpath(directory)) {
+    if (directory.isEmpty() || !QDir().mkpath(directory)) {
         emit notice(tr("Could not create %1.").arg(directory));
         return false;
     }

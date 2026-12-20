@@ -625,6 +625,72 @@ private slots:
             qputenv("XDG_DATA_HOME", realData);
     }
 
+    void favoritesAreASecondFolder() {
+        QTemporaryDir dir;
+        const QByteArray previous = qgetenv("RF_OMAVIEW_FAVORITE_DIR");
+        const QString folder = dir.filePath("photos"), target = dir.filePath("favorites");
+        qputenv("RF_OMAVIEW_FAVORITE_DIR", target.toUtf8());
+        QVERIFY(QDir(dir.path()).mkpath("photos"));
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::darkGreen);
+        QVERIFY(image.save(folder + "/a.png"));
+        QVERIFY(image.save(folder + "/b.png"));
+        {
+            Backend::Options options;
+            options.positionsPath = dir.filePath("positions.json");
+            options.audio = false;
+            options.previews = false;
+            Backend backend(options);
+            backend.open({folder + "/a.png", folder + "/b.png"});
+            QTRY_COMPARE(backend.playlistCount(), 2);
+            QVERIFY(backend.moveToFavorites());
+            QVERIFY(QFile::exists(target + "/a.png"));
+            QVERIFY(!QFile::exists(folder + "/a.png"));
+            QCOMPARE(backend.fileName(), QString("b.png"));
+            backend.close();
+        }
+        if (previous.isEmpty())
+            qunsetenv("RF_OMAVIEW_FAVORITE_DIR");
+        else
+            qputenv("RF_OMAVIEW_FAVORITE_DIR", previous);
+    }
+
+    void thePictureBecomesTheWallpaper() {
+        QTemporaryDir dir;
+        const QByteArray oldPath = qgetenv("PATH"), oldCalls = qgetenv("CALLS");
+        const QString bin = dir.filePath("bin"), calls = dir.filePath("calls");
+        QVERIFY(QDir(dir.path()).mkpath("bin"));
+        QVERIFY(write(bin + "/qs", "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$CALLS\"\n"));
+        QVERIFY(QFile::setPermissions(bin + "/qs", QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        qputenv("PATH", (bin + ":" + QString::fromLocal8Bit(oldPath)).toUtf8());
+        qputenv("CALLS", calls.toUtf8());
+        QTemporaryDir photos;
+        const QString picture = photos.filePath("a.png");
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::yellow);
+        QVERIFY(image.save(picture));
+        {
+            Backend::Options options;
+            options.positionsPath = dir.filePath("positions.json");
+            options.audio = false;
+            options.previews = false;
+            Backend backend(options);
+            backend.open({picture});
+            QTRY_COMPARE(backend.playlistCount(), 1);
+            QVERIFY(backend.setAsWallpaper());
+            QFile file(calls);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QCOMPARE(QString::fromUtf8(file.readAll()).split('\n', Qt::SkipEmptyParts),
+                     QStringList({"-c", "clavis", "ipc", "call", "wallpaper", "set", picture}));
+            backend.close();
+        }
+        qputenv("PATH", oldPath);
+        if (oldCalls.isEmpty())
+            qunsetenv("CALLS");
+        else
+            qputenv("CALLS", oldCalls);
+    }
+
     // Resume positions
 
     void movingAPictureEmptiesItsPlace() {

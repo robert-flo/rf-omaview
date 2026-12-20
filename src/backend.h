@@ -207,6 +207,9 @@ public:
     // Moves the picture shown to the folder in the configuration (M), and
     // shows the next one.
     Q_INVOKABLE bool moveToFolder();
+    Q_INVOKABLE bool moveToFavorites();
+    // Hands the picture shown to Clavis as the wallpaper (W).
+    Q_INVOKABLE bool setAsWallpaper();
     // The window couldn't decode the picture.
     Q_INVOKABLE void pictureFailed();
     // The window's VideoOutput, once its Loader has made it, and null as it
@@ -283,6 +286,7 @@ private:
     void clear();
     void resetFile();
     void copyFrame();
+    bool moveTo(const QString &directory);
     void rememberPosition();
     enum class Problem { None, Missing, Unreadable, Unplayable, Format, Access, PictureFormat, PictureBroken };
     void setError(Problem problem);
