@@ -50,7 +50,7 @@
   "Format": "Format",
   "Frames": "Images",
   "Fullscreen": "Plein écran",
-  "Its format isn't one Omaview can show.": "Omaview ne prend pas en charge son format.",
+  "Its format isn't one RF Omaview can show.": "RF Omaview ne prend pas en charge son format.",
   "Its format or codec isn't one ffmpeg can play.": "ffmpeg ne prend pas en charge son format ou son codec.",
   "Jump to that tenth of the way": "Aller au dixième correspondant",
   "Lens": "Objectif",

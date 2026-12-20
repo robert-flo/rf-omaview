@@ -50,7 +50,7 @@
   "Format": "Format",
   "Frames": "Billeder",
   "Fullscreen": "Fuld skærm",
-  "Its format isn't one Omaview can show.": "Omaview kan ikke vise dette format.",
+  "Its format isn't one RF Omaview can show.": "RF Omaview kan ikke vise dette format.",
   "Its format or codec isn't one ffmpeg can play.": "Dens format eller codec understøttes ikke af ffmpeg.",
   "Jump to that tenth of the way": "Spring til den tiendedel",
   "Lens": "Objektiv",

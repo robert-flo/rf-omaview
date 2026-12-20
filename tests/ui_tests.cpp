@@ -1,5 +1,5 @@
 // Drives the real Main.qml against the real backend and short clips made by
-// ffmpeg, offscreen, and fails on any QML warning. With OMAVIEW_SHOTS set to
+// ffmpeg, offscreen, and fails on any QML warning. With RF_OMAVIEW_SHOTS set to
 // a directory, it also saves what the window looked like at each step.
 
 #include <QDir>
@@ -125,7 +125,7 @@ class UiTests : public QObject {
     // can't draw a VideoOutput, so the frame on screen is painted where the
     // picture is and the window, with a clear background, over it.
     void shot(Window *w, const QString &name) {
-        const QString directory = qEnvironmentVariable("OMAVIEW_SHOTS");
+        const QString directory = qEnvironmentVariable("RF_OMAVIEW_SHOTS");
         if (directory.isEmpty())
             return;
         QDir().mkpath(directory);
@@ -648,22 +648,22 @@ private slots:
         const QString broken = m_dir.filePath("broken.png");
         QVERIFY(write(broken, "this is not a picture"));
         w->backend->open({broken});
-        QTRY_COMPARE(w->backend->error(), QString("Its format isn't one Omaview can show."));
+        QTRY_COMPARE(w->backend->error(), QString("Its format isn't one RF Omaview can show."));
         QTRY_VERIFY(find<QQuickItem>(w.get(), "error")->isVisible());
         QVERIFY(!w->backend->playerReady());
         QVERIFY2(w->warnings.isEmpty(), qPrintable(w->warnings.join('\n')));
         close(w);
     }
 
-    // With OMAVIEW_README_SHOTS set to a directory, shoots the README's
+    // With RF_OMAVIEW_README_SHOTS set to a directory, shoots the README's
     // pictures in the real window: a made-up fjord, at a time of day each,
     // with a camera's EXIF, and two films made from it. Run it with
     // QT_SCALE_FACTOR=2 for shots at twice the size.
     void readmeScreenshots() {
-        const QString out = qEnvironmentVariable("OMAVIEW_README_SHOTS");
+        const QString out = qEnvironmentVariable("RF_OMAVIEW_README_SHOTS");
         if (out.isEmpty())
-            QSKIP("Set OMAVIEW_README_SHOTS to a directory to shoot the README's pictures");
-        qputenv("OMAVIEW_SHOTS", out.toUtf8());
+            QSKIP("Set RF_OMAVIEW_README_SHOTS to a directory to shoot the README's pictures");
+        qputenv("RF_OMAVIEW_SHOTS", out.toUtf8());
         using namespace fixtures;
         const QString folder = m_dir.filePath("Fjord");
         QVERIFY(QDir().mkpath(folder));

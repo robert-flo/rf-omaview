@@ -51,7 +51,7 @@ Info read(const QString &path) {
     if (!reader.canRead()) {
         // The window says it in its own, translated words; this is for the
         // command line, which stays English.
-        info.error = QStringLiteral("Not a picture format Omaview can read: ") + file.fileName();
+        info.error = QStringLiteral("Not a picture format RF Omaview can read: ") + file.fileName();
         return info;
     }
     info.format = formatName(reader.format());

@@ -15,7 +15,7 @@
 Positions::Positions(const QString &path)
     : m_path(!path.isEmpty() ? path
                              : QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
-                                   + "/omaview/positions.json") {}
+                                   + "/rf-omaview/positions.json") {}
 
 QString Positions::key(const QString &file) {
     const QFileInfo info(file);

@@ -29,7 +29,7 @@ void Mpris::start() {
     auto *player = findChild<MprisPlayer *>();
     if (!m_bus.isConnected() || !m_service.isEmpty())
         return;
-    const QString name = QStringLiteral("org.mpris.MediaPlayer2.omaview.instance%1").arg(QCoreApplication::applicationPid());
+    const QString name = QStringLiteral("org.mpris.MediaPlayer2.rf-omaview.instance%1").arg(QCoreApplication::applicationPid());
     if (!m_bus.registerObject(objectPath, this))
         return;
     if (!m_bus.registerService(name)) {
@@ -82,7 +82,7 @@ QVariantMap Mpris::metadata() const {
     if (!m_backend->hasMedia())
         return {};
     // A track id that changes with the file, so clients see a new track.
-    const QString id = QStringLiteral("/org/mpris/MediaPlayer2/omaview/track/t%1")
+    const QString id = QStringLiteral("/org/mpris/MediaPlayer2/rf_omaview/track/t%1")
                            .arg(qHash(m_backend->source().toString()), 0, 16);
     QVariantMap map{{"mpris:trackid", QVariant::fromValue(QDBusObjectPath(id))},
                     {"xesam:title", m_backend->title()},

@@ -91,7 +91,7 @@ PortalFileFilter pngFilter() {
 }
 
 QString portalToken() {
-    return QStringLiteral("omaview_%1").arg(QRandomGenerator::global()->generate());
+    return QStringLiteral("rf-omaview_%1").arg(QRandomGenerator::global()->generate());
 }
 
 QByteArray portalPathBytes(const QString &path) {

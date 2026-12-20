@@ -55,7 +55,8 @@ ApplicationWindow {
         { keys: "R  Shift+R", action: qsTr("Turn right or left") },
         { keys: "Space", action: qsTr("Pause or play an animation") },
         { keys: "Ctrl+P", action: qsTr("Print") },
-        { keys: "E", action: qsTr("Edit in Omasnap") }
+        { keys: "E", action: qsTr("Edit in Omasnap") },
+        { keys: "M", action: qsTr("Move to the folder") }
     ]
     readonly property var videoShortcuts: [
         { keys: "Space", action: qsTr("Play or pause") },
@@ -378,6 +379,8 @@ ApplicationWindow {
     Shortcut { sequence: "Up"; onActivated: win.picture ? win.arrow(0, -1) : (backend.changeVolume(0.05), win.showLevel(false)) }
     Shortcut { sequence: "Down"; onActivated: win.picture ? win.arrow(0, 1) : (backend.changeVolume(-0.05), win.showLevel(false)) }
     Shortcut { sequence: "M"; enabled: win.playable; onActivated: { backend.toggleMute(); win.showLevel(false) } }
+    // In a picture M isn't the mute: it moves the file to the configured folder.
+    Shortcut { sequence: "M"; enabled: win.picture; onActivated: backend.moveToFolder() }
     Shortcut {
         sequence: "C"
         enabled: win.playable

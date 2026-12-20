@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-OMAVIEW = os.environ.get("OMAVIEW", "build/omaview")
+RF_OMAVIEW = os.environ.get("RF_OMAVIEW", "build/rf-omaview")
 
 
 def run(*arguments, home):
@@ -16,7 +16,7 @@ def run(*arguments, home):
         if key not in ("WAYLAND_DISPLAY", "DISPLAY", "QT_QPA_PLATFORM")
     }
     environment.update(HOME=home, XDG_STATE_HOME=os.path.join(home, "state"), LANG="da_DK.UTF-8")
-    return subprocess.run([OMAVIEW, *arguments], capture_output=True, text=True, env=environment, timeout=120)
+    return subprocess.run([RF_OMAVIEW, *arguments], capture_output=True, text=True, env=environment, timeout=120)
 
 
 class CommandLineTests(unittest.TestCase):
@@ -105,14 +105,14 @@ class CommandLineTests(unittest.TestCase):
         os.makedirs(os.path.join(self.home, ".claude"), exist_ok=True)
         result = run("skill", "install", home=self.home)
         self.assertEqual(result.returncode, 0, result.stderr)
-        skill = os.path.join(self.home, ".agents/skills/omaview/SKILL.md")
+        skill = os.path.join(self.home, ".agents/skills/rf-omaview/SKILL.md")
         with open(skill) as text:
-            self.assertIn("name: omaview", text.read())
-        link = os.path.join(self.home, ".claude/skills/omaview")
+            self.assertIn("name: rf-omaview", text.read())
+        link = os.path.join(self.home, ".claude/skills/rf-omaview")
         self.assertTrue(os.path.islink(link))
-        self.assertEqual(os.readlink(link), "../../.agents/skills/omaview")
+        self.assertEqual(os.readlink(link), "../../.agents/skills/rf-omaview")
         printed = run("skill", home=self.home)
-        self.assertIn("omaview frame", printed.stdout)
+        self.assertIn("rf-omaview frame", printed.stdout)
 
 
 if __name__ == "__main__":

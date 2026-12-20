@@ -7,6 +7,7 @@
 #include <QEventLoopLocker>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
 #include <QMediaMetaData>
@@ -405,7 +406,7 @@ void Backend::ensurePlayer() {
     connect(m_player, &QMediaPlayer::errorOccurred, this, [this](QMediaPlayer::Error error, const QString &message) {
         if (error == QMediaPlayer::NoError)
             return;
-        qWarning("omaview: %s", qPrintable(message));
+        qWarning("rf-omaview: %s", qPrintable(message));
         setError(error == QMediaPlayer::FormatError          ? Problem::Format
                  : error == QMediaPlayer::AccessDeniedError  ? Problem::Access
                                                              : Problem::Unplayable);
@@ -750,7 +751,7 @@ QString Backend::error() const {
     case Problem::Unreadable: return tr("%1 can't be read.").arg(name);
     case Problem::Format: return tr("Its format or codec isn't one ffmpeg can play.");
     case Problem::Access: return tr("Permission to open it was denied.");
-    case Problem::PictureFormat: return tr("Its format isn't one Omaview can show.");
+    case Problem::PictureFormat: return tr("Its format isn't one RF Omaview can show.");
     case Problem::PictureBroken: return tr("This picture could not be shown.");
     case Problem::Unplayable: break;
     }
@@ -1491,7 +1492,7 @@ void Backend::saveFrame() {
     QString folder = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
     if (!QDir(folder).exists())
         folder = QDir::homePath();
-    const QString base = m_source.isLocalFile() ? QFileInfo(m_source.toLocalFile()).completeBaseName() : "omaview";
+    const QString base = m_source.isLocalFile() ? QFileInfo(m_source.toLocalFile()).completeBaseName() : "rf-omaview";
     const QString name = QString("%1-%2.png").arg(base, clock(m_position).replace(':', '-'));
     m_picker->saveImage(QUrl::fromLocalFile(folder + "/" + name));
 }
@@ -1563,7 +1564,7 @@ void Backend::print() {
     (void)QtConcurrent::run([self, lp, path, name, rotation] {
         QEventLoopLocker keepRunning;
         QString file = path, message;
-        QTemporaryFile turned(QDir::tempPath() + "/omaview-print-XXXXXX.png");
+        QTemporaryFile turned(QDir::tempPath() + "/rf-omaview-print-XXXXXX.png");
         if (rotation != 0) {
             const QImage image = picture::load(path, rotation, &message);
             if (image.isNull() || !turned.open() || !image.save(&turned, "PNG"))
@@ -1629,6 +1630,54 @@ bool Backend::undoTrash() {
     m_playlist.insert(at, item.path);
     ++m_listGeneration;
     load(at);
+    return true;
+}
+
+bool Backend::moveToFolder() {
+    if (!m_picture || !m_source.isLocalFile() || m_index < 0 || m_index >= m_playlist.size())
+        return false;
+    const QFileInfo info(m_source.toLocalFile());
+    QString directory = qEnvironmentVariable("RF_OMAVIEW_MOVE_DIR");
+    if (directory.isEmpty()) {
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                               + "/rf-omaview/config.json";
+        QFile file(config);
+        if (file.open(QIODevice::ReadOnly))
+            directory = QJsonDocument::fromJson(file.readAll()).object().value("moveDirectory").toString();
+    }
+    if (directory.isEmpty())
+        directory = QStringLiteral("/z/wallpaper-collection");
+    if (!QDir().mkpath(directory)) {
+        emit notice(tr("Could not create %1.").arg(directory));
+        return false;
+    }
+    // Never overwrites: a name already there gets a number, as a file
+    // manager would.
+    const QDir folder(directory);
+    QString target = folder.filePath(info.fileName());
+    for (int n = 1; QFileInfo::exists(target); ++n) {
+        const QString suffix = info.suffix().isEmpty() ? QString() : "." + info.suffix();
+        target = folder.filePath(QString("%1 (%2)%3").arg(info.completeBaseName()).arg(n).arg(suffix));
+    }
+    bool moved = QFile::rename(info.filePath(), target);
+    if (!moved) {
+        // Another filesystem: copy and then remove, leaving no half file.
+        moved = QFile::copy(info.filePath(), target) && QFile::remove(info.filePath());
+        if (!moved)
+            QFile::remove(target);
+    }
+    if (!moved) {
+        emit notice(tr("Could not move %1 to %2.").arg(info.fileName(), directory));
+        return false;
+    }
+    m_loaded = false;
+    m_playlist.removeAt(m_index);
+    ++m_listGeneration;
+    if (m_playlist.isEmpty())
+        clear();
+    else
+        load(std::min(m_index, int(m_playlist.size()) - 1));
+    emit notice(tr("Moved %1 to %2").arg(info.fileName(), directory));
     return true;
 }
 

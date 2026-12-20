@@ -50,7 +50,7 @@
   "Format": "形式",
   "Frames": "フレーム数",
   "Fullscreen": "全画面表示",
-  "Its format isn't one Omaview can show.": "この形式は Omaview で表示できません。",
+  "Its format isn't one RF Omaview can show.": "この形式は RF Omaview で表示できません。",
   "Its format or codec isn't one ffmpeg can play.": "この形式またはコーデックは ffmpeg で再生できません。",
   "Jump to that tenth of the way": "0%–90% の位置へ移動",
   "Lens": "レンズ",

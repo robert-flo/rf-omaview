@@ -78,13 +78,13 @@ int pictureInfo(const QString &path, bool json) {
 }
 
 int info(const QStringList &arguments) {
-    Command command("info", "What's in a file: a video's duration, streams, chapters and where Omaview would resume, "
+    Command command("info", "What's in a file: a video's duration, streams, chapters and where RF Omaview would resume, "
                             "or a picture's size, format and camera details.");
     command.parser.addPositionalArgument("file", "The picture, video or music file.");
     command.parser.process(arguments);
     const QString path = command.argument(1);
     if (path.isEmpty())
-        return fail("Usage: omaview info <file> [--json]");
+        return fail("Usage: rf-omaview info <file> [--json]");
     if (!QFileInfo(path).isFile())
         return fail("No such file: " + path);
     if (playlist::picture(path))
@@ -140,7 +140,7 @@ int frame(const QStringList &arguments) {
     command.parser.process(arguments);
     const QString path = command.argument(1);
     if (path.isEmpty() || !command.parser.isSet(output))
-        return fail("Usage: omaview frame <file> --at <time> -o <out.png> [--json]");
+        return fail("Usage: rf-omaview frame <file> --at <time> -o <out.png> [--json]");
     if (!QFileInfo(path).isFile())
         return fail("No such file: " + path);
     if (playlist::picture(path))
@@ -166,7 +166,7 @@ int frame(const QStringList &arguments) {
 // Claude Code, found directly by Codex.
 int skill(const QStringList &arguments) {
     Command command("skill", "Print the agent skill, or install it for your coding agents with: skill install.", false);
-    command.parser.addPositionalArgument("install", "Copy to ~/.agents/skills/omaview and link into ~/.claude/skills", "[install]");
+    command.parser.addPositionalArgument("install", "Copy to ~/.agents/skills/rf-omaview and link into ~/.claude/skills", "[install]");
     command.parser.process(arguments);
     QFile bundled(":/skill.md");
     if (!bundled.open(QIODevice::ReadOnly))
@@ -177,22 +177,22 @@ int skill(const QStringList &arguments) {
         return 0;
     }
     if (command.argument(1) != "install")
-        return fail("Use omaview skill to print the skill, or omaview skill install.");
+        return fail("Use rf-omaview skill to print the skill, or rf-omaview skill install.");
     const QDir home = QDir::home();
-    const QString directory = home.filePath(".agents/skills/omaview");
+    const QString directory = home.filePath(".agents/skills/rf-omaview");
     QSaveFile file(directory + "/SKILL.md");
     if (!QDir().mkpath(directory) || !file.open(QIODevice::WriteOnly) || file.write(text) < 0 || !file.commit())
         return fail("Could not write " + file.fileName());
     print(stdout, "Installed " + file.fileName());
     if (!home.exists(".claude"))
         return 0;
-    const QString link = home.filePath(".claude/skills/omaview");
+    const QString link = home.filePath(".claude/skills/rf-omaview");
     const QFileInfo existing(link);
     if (existing.isSymLink())
         QFile::remove(link);
     else if (existing.exists())
         return fail(link + " exists and is not a link; leaving it alone.");
-    if (!home.mkpath(".claude/skills") || !QFile::link("../../.agents/skills/omaview", link))
+    if (!home.mkpath(".claude/skills") || !QFile::link("../../.agents/skills/rf-omaview", link))
         return fail("Could not link " + link);
     print(stdout, "Linked " + link);
     return 0;
@@ -202,7 +202,7 @@ int help(const QStringList &arguments) {
     const QString topic = arguments.value(2);
     if (isCliCommand(topic) && topic != "help")
         return runCli({arguments.value(0), topic, "--help"});
-    print(stdout, "Usage: omaview [open] [files...]\n       omaview <command> [options]\n\n" + cliSummary());
+    print(stdout, "Usage: rf-omaview [open] [files...]\n       rf-omaview <command> [options]\n\n" + cliSummary());
     return 0;
 }
 
@@ -237,7 +237,7 @@ double parseTime(const QString &text) {
 QString cliSummary() {
     return "Viewer:\n"
            "  open [files...]               Show or play, in a window; several files are the playlist\n\n"
-           "Commands that need no display (omaview help <command> for options):\n"
+           "Commands that need no display (rf-omaview help <command> for options):\n"
            "  info <file>                    A video's streams and chapters, or a picture's size and camera\n"
            "  frame <file> --at T -o F.png   The exact frame at a time, as a PNG\n"
            "  skill [install]                Print the skill for coding agents, or install it";

@@ -50,7 +50,7 @@
   "Format": "Формат",
   "Frames": "Кадры",
   "Fullscreen": "Полноэкранный режим",
-  "Its format isn't one Omaview can show.": "Его формат не поддерживается Omaview.",
+  "Its format isn't one RF Omaview can show.": "Его формат не поддерживается RF Omaview.",
   "Its format or codec isn't one ffmpeg can play.": "Его формат или кодек не поддерживается ffmpeg.",
   "Jump to that tenth of the way": "Перейти к 0%–90%",
   "Lens": "Объектив",

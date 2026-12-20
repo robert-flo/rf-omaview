@@ -50,7 +50,7 @@
   "Format": "Formátum",
   "Frames": "Képkockák",
   "Fullscreen": "Teljes képernyő",
-  "Its format isn't one Omaview can show.": "A formátumát az Omaview nem tudja megjeleníteni.",
+  "Its format isn't one RF Omaview can show.": "A formátumát az RF Omaview nem tudja megjeleníteni.",
   "Its format or codec isn't one ffmpeg can play.": "A formátumát vagy kodekjét az ffmpeg nem támogatja.",
   "Jump to that tenth of the way": "Ugrás a fájl 0%–90%-ára",
   "Lens": "Objektív",

@@ -1,4 +1,4 @@
-# Omaview
+# RF Omaview
 
 Omarchy's picture viewer and media player, listed in the launcher as Media Viewer. Open a photo, a video or a song, or a whole folder, and look at it: the controls along the bottom and the title across the top, or nothing but the picture once Tab puts them away. Step through a folder with the arrows, zoom with the wheel, and watch the clips between the photos in the same window.
 
@@ -26,13 +26,13 @@ Videos play through ffmpeg: Qt Multimedia's FFmpeg backend decodes, on the GPU w
 
 ## Command line
 
-`omaview photo.jpg` (or `omaview open photo.jpg`) opens a file with the others in its folder to step through. A photo's folder brings its pictures and videos, a song's its songs and videos, and a video's everything, but songs and pictures never mix: an album doesn't show its cover as a track. Several files given at once are the playlist, in that order. A folder (`omaview ~/Pictures`) opens as the grid of its pictures and videos, or of its songs and videos when it holds more songs than pictures, as an album with its cover does.
+`rf-omaview photo.jpg` (or `rf-omaview open photo.jpg`) opens a file with the others in its folder to step through. A photo's folder brings its pictures and videos, a song's its songs and videos, and a video's everything, but songs and pictures never mix: an album doesn't show its cover as a track. Several files given at once are the playlist, in that order. A folder (`rf-omaview ~/Pictures`) opens as the grid of its pictures and videos, or of its songs and videos when it holds more songs than pictures, as an album with its cover does.
 
 These need no display, take `--json`, and exit 0 or 1 with the reason on stderr:
 
-- `omaview info <file>` — a video's duration, streams, chapters and where Omaview would resume, or a picture's size, format and camera details.
-- `omaview frame <file> --at 1:02:03 -o still.png` — the exact frame at a time.
-- `omaview skill install` — installs a short skill for coding agents.
+- `rf-omaview info <file>` — a video's duration, streams, chapters and where RF Omaview would resume, or a picture's size, format and camera details.
+- `rf-omaview frame <file> --at 1:02:03 -o still.png` — the exact frame at a time.
+- `rf-omaview skill install` — installs a short skill for coding agents.
 
 ## Shortcuts
 
@@ -89,15 +89,15 @@ Click the picture to play or pause, double-click it for fullscreen, and scroll f
 
 ## What it remembers
 
-Where you stopped in anything longer than five minutes, so it resumes there (Home starts over), and forgets once you reach the end. The volume, and the subtitle and audio languages you last picked. They live in `~/.local/state/omaview/positions.json`, keyed by a hash of each file's path, size and time, so the file holds no names.
+Where you stopped in anything longer than five minutes, so it resumes there (Home starts over), and forgets once you reach the end. The volume, and the subtitle and audio languages you last picked. They live in `~/.local/state/rf-omaview/positions.json`, keyed by a hash of each file's path, size and time, so the file holds no names.
 
 Subtitles start off unless the film speaks a language other than yours and has subtitles in yours. Files beside the video named after it (`movie.srt`, `movie.en.srt`, `.vtt`, `.ass`) are offered too. Bitmap subtitle tracks (PGS, VobSub) aren't shown, and the info card says so.
 
-While a video plays, Omaview keeps the screen from going to sleep. Once a video or song has played, media keys, `playerctl` and the bar's now-playing reach it through MPRIS; a window showing only pictures stays out of their way.
+While a video plays, RF Omaview keeps the screen from going to sleep. Once a video or song has played, media keys, `playerctl` and the bar's now-playing reach it through MPRIS; a window showing only pictures stays out of their way.
 
 A picture edited in another app while it's shown, in Omasnap say, is shown again as it was saved.
 
-Omaview speaks the language picked under Omarchy's Setup > Language, follows the theme, and mirrors for right-to-left languages.
+RF Omaview speaks the language picked under Omarchy's Setup > Language, follows the theme, and mirrors for right-to-left languages.
 
 ## Requirements
 
@@ -105,14 +105,14 @@ Omaview speaks the language picked under Omarchy's Setup > Language, follows the
 - `qt6-imageformats` for WebP and TIFF, and `kimageformats` for HEIC, AVIF and JPEG XL
 - `cups` for printing (`lp`), optional
 - `ffmpeg`, for `ffprobe` and `ffmpeg`
-- `wl-clipboard`, so a copied frame outlives Omaview
+- `wl-clipboard`, so a copied frame outlives RF Omaview
 - PipeWire with WirePlumber (`pw-dump`, `wpctl`) for volume above 100%, optional
 - `xdg-desktop-portal` and a backend, for the open and save dialogs
 - To build: `cmake`, `wayland-protocols`
 
 ## Development
 
-`bin/build` builds into `build/`, and `bin/test` builds and runs every test offscreen: the backend against clips and pictures made at test time, the real window driven by keys, and the command line as an agent uses it. `cmake --install build --prefix ~/.local` puts Omaview in the launcher before it is packaged. `QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 OMAVIEW_README_SHOTS=<dir> build/ui_tests readmeScreenshots` shoots the screenshots above, of a made-up fjord, in the real window.
+`bin/build` builds into `build/`, and `bin/test` builds and runs every test offscreen: the backend against clips and pictures made at test time, the real window driven by keys, and the command line as an agent uses it. `cmake --install build --prefix ~/.local` puts RF Omaview in the launcher before it is packaged. `QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 RF_OMAVIEW_README_SHOTS=<dir> build/ui_tests readmeScreenshots` shoots the screenshots above, of a made-up fjord, in the real window.
 
 ## License
 

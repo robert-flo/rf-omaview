@@ -181,7 +181,7 @@ PreviewLayout PreviewLayout::forVideo(double duration, QSize videoSize) {
 }
 
 QString previewCacheDirectory() {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/omaview/previews";
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/rf-omaview/previews";
 }
 
 QString previewCachePath(const QString &videoPath) {

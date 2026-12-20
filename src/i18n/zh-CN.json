@@ -50,7 +50,7 @@
   "Format": "格式",
   "Frames": "帧数",
   "Fullscreen": "全屏",
-  "Its format isn't one Omaview can show.": "Omaview 无法显示此格式。",
+  "Its format isn't one RF Omaview can show.": "RF Omaview 无法显示此格式。",
   "Its format or codec isn't one ffmpeg can play.": "ffmpeg 不支持其格式或编解码器。",
   "Jump to that tenth of the way": "跳到 0%–90% 处",
   "Lens": "镜头",

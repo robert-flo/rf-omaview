@@ -195,7 +195,7 @@ bool ffmpeg(const QString &directory, const QStringList &arguments) {
 
 }  // namespace
 
-class OmaviewTests : public QObject {
+class RFOmaviewTests : public QObject {
     Q_OBJECT
 
     QTemporaryDir m_home;
@@ -627,6 +627,43 @@ private slots:
 
     // Resume positions
 
+    void movingAPictureEmptiesItsPlace() {
+        QTemporaryDir dir;
+        const QByteArray previous = qgetenv("RF_OMAVIEW_MOVE_DIR");
+        const QString folder = dir.filePath("photos"), target = dir.filePath("wallpapers");
+        qputenv("RF_OMAVIEW_MOVE_DIR", target.toUtf8());
+        QVERIFY(QDir(dir.path()).mkpath("photos"));
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        for (const char *name : {"a.png", "b.png"})
+            QVERIFY(image.save(folder + "/" + name));
+        {
+            Backend::Options options;
+            options.positionsPath = dir.filePath("positions.json");
+            options.audio = false;
+            options.previews = false;
+            Backend backend(options);
+            backend.open({folder + "/a.png", folder + "/b.png"});
+            QTRY_COMPARE(backend.playlistCount(), 2);
+            QVERIFY(backend.moveToFolder());
+            QVERIFY(QFile::exists(target + "/a.png"));
+            QVERIFY(!QFile::exists(folder + "/a.png"));
+            QCOMPARE(backend.fileName(), QString("b.png"));
+            // A name already in the folder gets a number, nothing is overwritten.
+            QVERIFY(write(target + "/b.png", "in the way"));
+            QVERIFY(backend.moveToFolder());
+            QVERIFY(QFile::exists(target + "/b (1).png"));
+            QVERIFY(QFile::exists(target + "/b.png"));
+            QVERIFY(!QFile::exists(folder + "/b.png"));
+            QVERIFY(!backend.hasMedia());
+            backend.close();
+        }
+        if (previous.isEmpty())
+            qunsetenv("RF_OMAVIEW_MOVE_DIR");
+        else
+            qputenv("RF_OMAVIEW_MOVE_DIR", previous);
+    }
+
     void positionsFollowTheRules() {
         QTemporaryDir dir;
         const QString film = dir.filePath("film.mkv");
@@ -848,7 +885,7 @@ private slots:
         QVERIFY2(daemon.waitForReadyRead(5000), "dbus-daemon is needed for this test");
         const QString address = QString::fromUtf8(daemon.readLine()).trimmed();
         {
-            QDBusConnection bus = QDBusConnection::connectToBus(address, "omaview-test");
+            QDBusConnection bus = QDBusConnection::connectToBus(address, "rf-omaview-test");
             QVERIFY(bus.isConnected());
             QTemporaryDir state;
             Backend::Options options;
@@ -864,7 +901,7 @@ private slots:
             backend.open({m_clip});
             QVERIFY(mpris.registered());
             QCOMPARE(mpris.service(),
-                     QString("org.mpris.MediaPlayer2.omaview.instance%1").arg(QCoreApplication::applicationPid()));
+                     QString("org.mpris.MediaPlayer2.rf-omaview.instance%1").arg(QCoreApplication::applicationPid()));
             QTRY_VERIFY_WITH_TIMEOUT(backend.playing(), 10000);
             QCOMPARE(mpris.playbackStatus(), QString("Playing"));
             QTRY_COMPARE(mpris.metadata().value("xesam:title").toString(), QString("clip.mkv"));
@@ -872,7 +909,7 @@ private slots:
 
             // A second connection plays the part of playerctl, asynchronously,
             // since this thread is also the one that answers.
-            QDBusConnection client = QDBusConnection::connectToBus(address, "omaview-client");
+            QDBusConnection client = QDBusConnection::connectToBus(address, "rf-omaview-client");
             auto send = [&](const QString &interface, const QString &method, const QVariantList &arguments = {}) {
                 QDBusMessage message = QDBusMessage::createMethodCall(mpris.service(), "/org/mpris/MediaPlayer2",
                                                                       interface, method);
@@ -905,10 +942,10 @@ private slots:
             QDBusPendingCall canPlay = send("org.freedesktop.DBus.Properties", "Get", {player, QString("CanPlay")});
             QVERIFY2(!canPlay.isError(), qPrintable(canPlay.error().message()));
             QCOMPARE(canPlay.reply().arguments().value(0).value<QDBusVariant>().variant().toBool(), false);
-            QDBusConnection::disconnectFromBus("omaview-client");
+            QDBusConnection::disconnectFromBus("rf-omaview-client");
             backend.close();
         }
-        QDBusConnection::disconnectFromBus("omaview-test");
+        QDBusConnection::disconnectFromBus("rf-omaview-test");
         daemon.kill();
         daemon.waitForFinished();
     }
@@ -1102,5 +1139,5 @@ private slots:
 
 };
 
-QTEST_MAIN(OmaviewTests)
-#include "omaview_tests.moc"
+QTEST_MAIN(RFOmaviewTests)
+#include "rf-omaview_tests.moc"

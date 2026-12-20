@@ -50,7 +50,7 @@
   "Format": "Format",
   "Frames": "Bildrutor",
   "Fullscreen": "Helskärm",
-  "Its format isn't one Omaview can show.": "Omaview stöder inte dess format.",
+  "Its format isn't one RF Omaview can show.": "RF Omaview stöder inte dess format.",
   "Its format or codec isn't one ffmpeg can play.": "ffmpeg stöder inte dess format eller kodek.",
   "Jump to that tenth of the way": "Hoppa till den tiondelen",
   "Lens": "Objektiv",

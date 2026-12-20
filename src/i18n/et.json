@@ -50,7 +50,7 @@
   "Format": "Vorming",
   "Frames": "Kaadrid",
   "Fullscreen": "Täisekraan",
-  "Its format isn't one Omaview can show.": "Omaview ei oska seda vormingut näidata.",
+  "Its format isn't one RF Omaview can show.": "RF Omaview ei oska seda vormingut näidata.",
   "Its format or codec isn't one ffmpeg can play.": "Selle vormingut või koodekit ffmpeg ei toeta.",
   "Jump to that tenth of the way": "Hüppa vastavale kümnendikule",
   "Lens": "Objektiiv",

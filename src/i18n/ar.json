@@ -50,7 +50,7 @@
   "Format": "الصيغة",
   "Frames": "الإطارات",
   "Fullscreen": "ملء الشاشة",
-  "Its format isn't one Omaview can show.": "لا يستطيع Omaview عرض صيغته.",
+  "Its format isn't one RF Omaview can show.": "لا يستطيع RF Omaview عرض صيغته.",
   "Its format or codec isn't one ffmpeg can play.": "صيغته أو ترميزه لا يدعمهما ffmpeg.",
   "Jump to that tenth of the way": "الانتقال إلى العُشر المقابل",
   "Lens": "العدسة",

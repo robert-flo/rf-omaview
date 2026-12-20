@@ -1,4 +1,4 @@
-// Omaview — Omarchy's picture viewer and media player, Media Viewer in the launcher: open a picture, a video
+// RF Omaview — Omarchy's picture viewer and media player, Media Viewer in the launcher: open a picture, a video
 // or a song and look at it, from the keyboard, with nothing on screen but the picture.
 
 #include <QDir>
@@ -36,18 +36,18 @@ int main(int argc, char *argv[]) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
 
     QGuiApplication app(argc, argv);
-    app.setApplicationName("omaview");
+    app.setApplicationName("rf-omaview");
 
     if (command)
         return runCli(app.arguments());
     if (help)
         return runCli({app.arguments().first(), "help"});
 
-    // Matches the window to omaview.desktop, so the compositor (Wayland
+    // Matches the window to rf-omaview.desktop, so the compositor (Wayland
     // app_id) and the launcher pick up the installed icon. The compiled-in
     // copy covers a run from build/, and needs qt6-svg's icon engine.
-    app.setDesktopFileName("omaview");
-    app.setWindowIcon(QIcon::fromTheme("omaview", QIcon(":/omaview.svg")));
+    app.setDesktopFileName("rf-omaview");
+    app.setWindowIcon(QIcon::fromTheme("rf-omaview", QIcon(":/rf-omaview.svg")));
 
     QQuickStyle::setStyle("Material");
 
@@ -70,7 +70,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
     engine.rootContext()->setContextProperty("idle", &idle);
-    // `omaview open a.mkv` and `omaview a.mkv`, which launchers use, alike.
+    // `rf-omaview open a.mkv` and `rf-omaview a.mkv`, which launchers use, alike.
     QStringList files = app.arguments().mid(1);
     if (!files.isEmpty() && files.first() == "open")
         files.removeFirst();

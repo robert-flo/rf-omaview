@@ -50,7 +50,7 @@
   "Format": "Μορφή",
   "Frames": "Καρέ",
   "Fullscreen": "Πλήρης οθόνη",
-  "Its format isn't one Omaview can show.": "Το Omaview δεν μπορεί να εμφανίσει αυτή τη μορφή.",
+  "Its format isn't one RF Omaview can show.": "Το RF Omaview δεν μπορεί να εμφανίσει αυτή τη μορφή.",
   "Its format or codec isn't one ffmpeg can play.": "Η μορφή ή ο κωδικοποιητής του δεν υποστηρίζεται από το ffmpeg.",
   "Jump to that tenth of the way": "Μετάβαση στο 0%–90%",
   "Lens": "Φακός",

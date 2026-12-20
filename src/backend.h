@@ -204,6 +204,9 @@ public:
     // the last one back where it was.
     Q_INVOKABLE bool trash();
     Q_INVOKABLE bool undoTrash();
+    // Moves the picture shown to the folder in the configuration (M), and
+    // shows the next one.
+    Q_INVOKABLE bool moveToFolder();
     // The window couldn't decode the picture.
     Q_INVOKABLE void pictureFailed();
     // The window's VideoOutput, once its Loader has made it, and null as it

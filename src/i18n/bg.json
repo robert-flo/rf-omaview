@@ -50,7 +50,7 @@
   "Format": "Формат",
   "Frames": "Кадри",
   "Fullscreen": "Цял екран",
-  "Its format isn't one Omaview can show.": "Omaview не може да показва този формат.",
+  "Its format isn't one RF Omaview can show.": "RF Omaview не може да показва този формат.",
   "Its format or codec isn't one ffmpeg can play.": "Форматът или кодекът му не се поддържа от ffmpeg.",
   "Jump to that tenth of the way": "Към 0%–90%",
   "Lens": "Обектив",
